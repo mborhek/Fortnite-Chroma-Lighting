@@ -83,7 +83,7 @@ class GameSenseMirror:
         self._closing = False
         self._state = {'enabled': bool(self.zones), 'device_type': DEVICE_TYPE, 'zones': dict(self.zones),
                        'phase': 'off', 'address': None, 'registered': False, 'events_sent': 0,
-                       'errors': 0, 'last_error': None, 'last_sent_at': None, 'colors': None,
+                       'errors': 0, 'last_error': None, 'last_failure': None, 'last_sent_at': None, 'colors': None,
                        'physical_verified': False}
         self._thread = None
         if self.zones:
@@ -188,6 +188,9 @@ class GameSenseMirror:
             except Exception as error:
                 address, sent = None, None
                 retry_at = time.monotonic() + RETRY
+                # last_error clears on recovery; last_failure keeps the evidence.
+                message = f'{type(error).__name__}: {error}'[:300]
                 with self._condition:
-                    self._state.update(phase='retrying', registered=False, last_error=str(error)[:300],
+                    self._state.update(phase='retrying', registered=False, last_error=message,
+                                       last_failure={'at': time.time(), 'error': message},
                                        errors=self._state['errors'] + 1)

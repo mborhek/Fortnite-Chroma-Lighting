@@ -119,6 +119,7 @@ class GameSenseTests(unittest.TestCase):
         mirror.update(True, [[(1, 2, 3)] * 22 for _ in range(6)])
         self.wait_for(lambda: mirror.snapshot()['errors'] == 1)
         self.assertEqual(mirror.snapshot()['phase'], 'retrying')
+        self.assertEqual(mirror.snapshot()['last_failure']['error'], 'ConnectionError: refused')
 
     def test_empty_zone_map_disables_the_mirror(self):
         gg = FakeGG()
