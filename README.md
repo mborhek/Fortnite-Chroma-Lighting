@@ -55,6 +55,7 @@ Create `device-profile.json` in the clone root using the [example profile](works
 | `mouse_zones` | Assign distinct zero-based cells in the 9×7 mouse frame to `previous`, `held` and `next`. For a single addressable zone, populate only `held`. Three empty lists turn off the mouse rarity overlay and retain the general animations. |
 | `keyboard_extended` | Set to `false` for keyboards that use the standard 6×22 frame. Keep `true` for a compatible underglow keyboard. |
 | `build_numpad` | Set to `false` on keyboards without a numpad to turn off that overlay. |
+| `gamesense_zones` | SteelSeries GameSense zones (`one`, `two`, `three`) for `previous`, `held` and `next`. Swap them if the zones light in the wrong order; `{}` turns the SteelSeries mirror off. See [SteelSeries mice](#steelseries-mice-through-gamesense). |
 
 Validate the profile and restart the controller to apply it.
 
@@ -64,6 +65,12 @@ powershell -ExecutionPolicy Bypass -File tools/restart_background_controller.ps1
 ~~~
 
 Controller status reports `device_profile.source` as `custom` when the profile loads. If the file is invalid, the controller reports the error and uses the stock layout. In a match, switch between two differently colored items and check the mapped hotbar keys and mouse zones.
+
+### SteelSeries mice through GameSense
+
+A SteelSeries 3-zone RGB mouse, such as the Aerox 5, can show the mouse scheme through SteelSeries GG instead of Razer Chroma. While Razer output streams, the controller also sends the Chroma mouse frame to GG's local GameSense server, whose address it reads from `%PROGRAMDATA%\SteelSeries\SteelSeries Engine 3\coreProps.json`. Each `gamesense_zones` role averages the frame cells listed for it in `mouse_zones`. The zones show the previous, held and next rarities, the follow-through flashes and the DJ cells that a Razer mouse would show. A role with no mapped cells samples the front, middle or rear third of the frame.
+
+GG lists the integration as **Fortnite Chroma Lighting**. It sends at most 15 events a second and a keepalive every second. **Stop / release Razer** or closing the controller also releases the mouse to GG. If the controller stops without releasing, GG returns to its own lighting 5 seconds later. If GG is closed, the mirror retries every 5 seconds and Razer output carries on. GG's own Fortnite (CV GameSense) integration can compete for the same zones. Turn it off in GG if the mouse flickers between the two schemes. Controller status reports the mirror under `gamesense`. An accepted event does not prove visible LEDs. Check the zone order on the mouse and swap `gamesense_zones` if needed.
 
 ## Rarity layout
 

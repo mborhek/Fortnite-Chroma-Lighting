@@ -43,6 +43,7 @@ It is driven through the Razer Chroma SDK. It infers game state only from the sc
 | `runtime/glow.py` | Underglow and wrist-rest cues: comet, shield split, storm creep, heartbeat, edit blueprint, DJ floor, and mouse→Bungee follow-through. |
 | `runtime/moments.py` | 0.2.26 match moments: victory fireworks, knocked siren, eliminated drain, reboot rise, heal/shield progress bar, reload segments, damage vignette, shield ripple. |
 | `runtime/music.py` | 0.2.25 music/emote director: kick rings, treble sparkles, wrist-rest VU, drops, rotating palettes, mouse level fill, Bungee band arcs, emote-wheel spinner. |
+| `runtime/gamesense.py` | SteelSeries GG GameSense mirror. Averages the 9x7 Chroma mouse frame into previous/held/next `rgb-3-zone` context colors on its own thread. Releases with `stop_game`. |
 | `runtime/server.py` | `razer-local` MCP server (stdio). |
 | `runtime/watchdog.py` | Hidden supervisor started by the Windows Startup shortcut. |
 | `tests/` | Offline unittest suite (246 tests at 0.2.30). |

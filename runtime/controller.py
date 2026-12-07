@@ -26,6 +26,7 @@ GLOW_PREVIEWS=frozenset(('elimination','shield_break','storm','dj','victory','do
 import keybinds
 from hud import Observer
 from output import LightingOutput
+from gamesense import GameSenseMirror
 from audio import Audio
 from lifecycle import GamePresence, pause_for_session, paused, resume
 from device_profile import PROFILE_NAME, load_profile
@@ -110,6 +111,8 @@ class App:
         self.keyboard_extended = (self.device_profile.keyboard_extended if extended_override is None
                                   else extended_override != '0')
         self.lighting.set_keyboard_extended(self.keyboard_extended)
+        # SteelSeries GG mice mirror the Chroma mouse frame (previous / held / next).
+        self.gamesense = GameSenseMirror(self.device_profile.gamesense_zones, self.device_profile.mouse_zones)
         for variable in (self.dj_scale, self.dj_decay):
             variable.trace_add('write', lambda *_: self.audio.configure(self.dj_scale.get(), self.dj_decay.get()))
         self.last_keys = set()
@@ -187,6 +190,7 @@ class App:
         pause_for_session(ROOT, self.game_sessions)
         self.output = False
         self.lighting.update(False)
+        self.gamesense.update(False)
         self.status.set('Releasing lighting to Razer.')
     def show_window(self):
         # Show the existing top-level HWND without activating it over the game.
@@ -387,6 +391,8 @@ class App:
         # HUD and input inference remain foreground-only. Closing the game releases Studio.
         stream = bool(sessions) or self.allow_preview.get()
         self.lighting.update(self.output and stream, pixels if stream else None, overrides if stream else None)
+        self.gamesense.update(self.output and stream, pixels if stream else None,
+                              (overrides or {}).get('mouse') if stream else None)
         phase = output_state['phase']
         if now-self.app_checked>5:
             self.app_checked=now
@@ -423,12 +429,14 @@ class App:
             self.last_save=now
             data={'pid':os.getpid(),'timestamp':time.time(),'mode':self.mode,'output_armed':self.output,'foreground_fortnite':foreground,'game_running':bool(sessions),'automatic_launch':self.autostart,'sdk_initialized':output_state['initialized'],'sdk_last_result':output_state['last_result'],'sdk_diagnostics':output_state['diagnostics'],'sdk_output':output_state,'physical_verified':False,'audio':self.audio.status,'observer':self.observer.status,'observer_diagnostics':self.observer.diagnostics,'acknowledged':self.acknowledged,'allow_preview':self.allow_preview.get(),'automatic':self.automatic.get(),'brightness':self.brightness.get(),'harvest':self.harvest.get(),'pickaxe_key':self.pickaxe_key.get(),'pickaxe_selected':self.pickaxe_selected,'controller_version':'0.2.30','window_visible':self.window_visible,'keyboard_extended':self.keyboard_extended,'chroma_app':dict(self.app_flags,problem=app_problem),'keybinds':self.binds_source,'dj_settings':{'scale':self.dj_scale.get(),'decay':self.dj_decay.get(),'background':self.dj_background.get()},'audio_peak':max(self.audio.bands),'audio_motion':self.audio.motion,'manual_test':self.manual_mode,'gameplay':self.gameplay.snapshot(),'build_pad':self.build_pad.snapshot(),'lighting':lighting_summary(slot_view,self.brightness.get())}
             data['device_profile'] = {'source': self.profile_source, 'error': self.profile_error}
+            data['gamesense'] = self.gamesense.snapshot()
             tmp=STATE.with_suffix('.tmp'); tmp.write_text(json.dumps(data,separators=(',',':'))); tmp.replace(STATE)
     def close(self, pause=True):
         if pause:
             pause_for_session(ROOT, self.game_sessions)
         self.output=False
         self.lighting.close()
+        self.gamesense.close()
         self.audio.stop_event.set(); self.observer.stop_event.set()
         STATE.unlink(missing_ok=True)
         self.root.destroy()

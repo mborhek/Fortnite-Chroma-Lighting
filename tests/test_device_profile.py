@@ -57,8 +57,19 @@ class DeviceProfileTests(unittest.TestCase):
         self.assertTrue(keys)
         self.assertEqual(mouse, {})
 
+    def test_gamesense_zones_can_be_reordered_or_disabled(self):
+        self.write_profile({'gamesense_zones': {'previous': 'three', 'held': 'two', 'next': 'one'}})
+        self.assertEqual(read_profile(self.path).gamesense_zones, {'previous': 'three', 'held': 'two', 'next': 'one'})
+        self.write_profile({'gamesense_zones': {}})
+        self.assertEqual(read_profile(self.path).gamesense_zones, {})
+        self.assertEqual(DeviceProfile().gamesense_zones, {'previous': 'one', 'held': 'two', 'next': 'three'})
+
     def test_invalid_mapping_falls_back_as_a_unit(self):
         for data in (
+            {'gamesense_zones': {'held': 'four'}},
+            {'gamesense_zones': {'held': 'one', 'next': 'one'}},
+            {'gamesense_zones': {'front': 'one'}},
+            {'gamesense_zones': ['one', 'two', 'three']},
             {'keyboard_extended': 1},
             {'hotbar_keys': [[6, 0], None, None, None, None]},
             {'hotbar_keys': [[1, 2], [1, 2], None, None, None]},

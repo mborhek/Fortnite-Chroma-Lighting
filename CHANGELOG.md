@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — SteelSeries GameSense mouse mirror
+
+- SteelSeries 3-zone mice, such as the Aerox 5, now mirror the Chroma mouse frame through SteelSeries GG GameSense. The previous, held and next roles go to zones `one`, `two` and `three` using `context-color` handlers. The new `runtime/gamesense.py` runs on its own thread, so a slow or closed GG never blocks Razer output. It sends at most 15 events a second plus a 1 s keepalive, retries every 5 s while GG is missing, and calls `stop_game` on Stop, when Fortnite exits and on close.
+- `device-profile.json` accepts `gamesense_zones` to reorder the zones or turn the mirror off with `{}`. Controller status carries a `gamesense` block, and its `physical_verified` is always false.
+- Tests: zone averaging and blending, handler binding, registration, release, keepalive dedupe, missing and refused GG, and profile validation (259 tests).
+
 ## 0.2.30 — Lean launch with Fortnite
 
 - Fixed the controller's memory growth (about 3 MB/s live, 3 GB after a long session). SDK frames now go out as immediate NULL-effect-ID calls instead of a create/set/delete effect per device per frame. Unchanged device frames are skipped and reasserted once a second. If Chroma rejects immediate frames, the session falls back to stored effect IDs (`sdk_diagnostics.effect_mode`, `skipped_frames`).

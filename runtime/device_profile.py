@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from effects import MOUSE_ZONES, SLOT_KEYS
+from gamesense import DEFAULT_ZONES, ROLES, ZONE_NAMES
 
 PROFILE_NAME = 'device-profile.json'
 
@@ -15,6 +16,7 @@ class DeviceProfile:
     build_numpad: bool = True
     hotbar_keys: dict = field(default_factory=SLOT_KEYS.copy)
     mouse_zones: dict = field(default_factory=MOUSE_ZONES.copy)
+    gamesense_zones: dict = field(default_factory=DEFAULT_ZONES.copy)
 
 
 def coordinate(value, rows, columns):
@@ -54,7 +56,14 @@ def read_profile(path):
             raise ValueError('A mouse cell can be assigned only once')
         if all_cells and not zones['held']:
             raise ValueError('Assign a held zone when mapping mouse LEDs')
-    return DeviceProfile(extended, numpad, hotbar, zones)
+    gamesense = defaults.gamesense_zones
+    if 'gamesense_zones' in data:
+        gamesense = data['gamesense_zones']
+        if (not isinstance(gamesense, dict) or gamesense.keys() - set(ROLES)
+                or any(zone not in ZONE_NAMES for zone in gamesense.values())
+                or len(set(gamesense.values())) != len(gamesense)):
+            raise ValueError('gamesense_zones maps previous, held and next to distinct zones one, two or three')
+    return DeviceProfile(extended, numpad, hotbar, zones, gamesense)
 
 
 def load_profile(path):
